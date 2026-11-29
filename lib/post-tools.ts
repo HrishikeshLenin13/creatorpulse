@@ -1,4 +1,11 @@
 const searchMarks=new RegExp('\\p{Mark}','gu');
+const searchFoldExceptions = /[ßς]/g;
+function normalizeSearchText(value: string) {
+  // Lowercasing alone neither expands sharp s nor unifies the two sigma forms.
+  return value.normalize('NFKD').replace(searchMarks, '').toLowerCase()
+    .replace(searchFoldExceptions, (letter) => letter === 'ß' ? 'ss' : 'σ');
+}
+
 type SummaryPost = {views:number;likes:number;comments:number;shares:number;watchTime?:number;estimatedEarnings?:number};
 const addFinite = (a:number,b:number) => Math.min(Number.MAX_VALUE,a+b);
 const finite = (value:number|undefined) => typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
@@ -17,10 +24,9 @@ export function sortPosts<T extends {views:number;engagementRate:number;estimate
 }
 
 export function filterPosts<T extends {title:string}>(posts:readonly T[], query:string):T[] {
-  const normalize=(value:string)=>value.normalize('NFKD').replace(searchMarks,'').toLowerCase();
-  const needles=normalize(query).trim().split(/\s+/).filter(Boolean);
+  const needles=normalizeSearchText(query).trim().split(/\s+/).filter(Boolean);
   if (!needles.length) return [...posts];
-  return posts.filter(post=>{const title=normalize(post.title);return needles.every(needle=>title.includes(needle));});
+  return posts.filter(post=>{const title=normalizeSearchText(post.title);return needles.every(needle=>title.includes(needle));});
 }
 
 export function filterPostsByViews<T extends {views:number}>(posts:readonly T[], minimum=0):T[] {
