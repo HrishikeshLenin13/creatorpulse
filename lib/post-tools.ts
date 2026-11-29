@@ -19,6 +19,7 @@ export function sortPosts<T extends {views:number;engagementRate:number;estimate
 export function filterPosts<T extends {title:string}>(posts:readonly T[], query:string):T[] {
   const normalize=(value:string)=>value.normalize('NFKD').replace(searchMarks,'').toLowerCase();
   const needles=normalize(query).trim().split(/\s+/).filter(Boolean);
+  if (!needles.length) return [...posts];
   return posts.filter(post=>{const title=normalize(post.title);return needles.every(needle=>title.includes(needle));});
 }
 
