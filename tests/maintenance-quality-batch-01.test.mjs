@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as api from '../lib/post-tools.ts';
+import * as out from '../lib/export.ts';
+const post={title:'Creator gear',views:100,likes:5,comments:2,shares:3,watchTime:3600,estimatedEarnings:2,engagementRate:10};
+
+
+test("platform-summary-partition-1", () => {
+const a={...post,platform:"YouTube",views:37,likes:0,comments:0,shares:0,watchTime:111,estimatedEarnings:1};const b={...post,platform:"youtube",views:74,likes:0,comments:0,shares:0,watchTime:222,estimatedEarnings:2};const input=[a,b];const before=JSON.stringify(input);const groups=api.summarizePostsByPlatform(input);assert.equal(groups.length,1);assert.equal(groups[0].platform,"youtube");assert.equal(groups[0].totalViews,111);assert.ok(Math.abs(groups[0].engagementRate-0.0)<1e-10);assert.equal(groups[0].estimatedRevenue,3);assert.equal(groups[0].totalPosts,2);assert.equal(api.filterPostsByViews(input,38).length,1);assert.equal(JSON.stringify(input),before);assert.equal(out.exportPlatformSummaryCsv(groups).trim().split('\r\n').length,2);assert.ok(out.exportPlatformSummaryCsv(groups).endsWith('Demo data"\r\n'));
+});
