@@ -5,7 +5,7 @@ A creator analytics dashboard concept for exploring content performance, engagem
 ## Features
 
 - Dashboard views for sample posts and audience trends.
-- Views, likes, comments, shares, and engagement summaries.
+- Views, likes, comments, shares, and engagement summaries. Posts tied on the chosen sort metric keep their original order.
 - **Export CSV** downloads the three posts shown in the dashboard, with demo-source labels.
 - CSV quoting preserves commas, quotes, and line breaks; formula-like titles are escaped for spreadsheet readers.
 

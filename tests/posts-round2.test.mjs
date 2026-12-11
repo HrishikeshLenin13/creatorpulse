@@ -30,3 +30,12 @@ test('root layout loads the shared theme on direct dashboard visits', () => {
   const layout=readFileSync(new URL('../app/layout.tsx',import.meta.url),'utf8');
   assert.match(layout,/import ['"]\.\/globals\.css['"]/);
 });
+
+test('sorting copies frozen input and preserves order of ties in both directions', async () => {
+  const { sortPosts } = await import('../lib/post-tools.ts');
+  const makePost = (id, views) => ({ id, views, engagementRate: 0, estimatedEarnings: 0 });
+  const posts = Object.freeze([makePost('a', 20), makePost('b', 0), makePost('c', 20), makePost('d', NaN)]);
+  assert.deepEqual(sortPosts(posts, 'views', 'desc').map(it => it.id), ['a', 'c', 'b', 'd']);
+  assert.deepEqual(sortPosts(posts, 'views', 'asc').map(it => it.id), ['b', 'd', 'a', 'c']);
+  assert.deepEqual(posts.map(it => it.id), ['a', 'b', 'c', 'd']);
+});

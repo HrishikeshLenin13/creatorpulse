@@ -20,7 +20,9 @@ export type PostSortKey = 'views' | 'engagementRate' | 'estimatedEarnings';
 export function sortPosts<T extends {views:number;engagementRate:number;estimatedEarnings:number}>(posts:readonly T[], key:PostSortKey='views', direction:'asc'|'desc'='desc'):T[] {
   if (direction !== 'asc' && direction !== 'desc') throw new RangeError('Use asc or desc sort order.');
   const sign = direction === 'asc' ? 1 : -1;
-  return posts.map((post,index)=>({post,index})).sort((a,b)=>sign*(finite(a.post[key])-finite(b.post[key])) || a.index-b.index).map(entry=>entry.post);
+  // Native sort is stable in supported runtimes, so a shallow copy preserves
+  // the incoming order of tied posts without allocating a wrapper per item.
+  return [...posts].sort((a,b)=>sign*(finite(a[key])-finite(b[key])));
 }
 
 export function filterPosts<T extends {title:string}>(posts:readonly T[], query:string):T[] {
